@@ -1,0 +1,31 @@
+Create a complete and professional web application for managing and booking spaces and talent in a high-end creative studio complex. The design must be modern, minimalist, clean, and optimized for fast workflows, utilizing a premium dark color palette (Dark Mode by default with subtle accents).
+
+The application must implement the following architecture and business logic:
+
+1. ROLE-BASED ACCESS CONTROL (RBAC) & AUTHENTICATION:
+Allow registration and login under 4 distinct user profiles, each with its own custom Dashboard:
+- CLIENT / ARTIST: Can check availability, book sessions, log payments, and view their project history/status.
+- IN-HOUSE / FREELANCE PRODUCER: Can manage their professional profile, upload a portfolio, configure their weekly hourly availability, and view assigned sessions.
+- PHOTOGRAPHER / FILM MAKER: Similar to the producer, they manage their availability, visual portfolio, and services linked to the photo studio or outdoor shoots.
+- STUDIO ADMINISTRATOR: A global panel to approve professional accounts, block rooms for maintenance, view total revenue, and manage the master calendar grid.
+
+2. SPACES & RESOURCES ARCHITECTURE:
+The system must allow modular and cross-booking for the following physical spaces:
+- MAIN STUDIO (Professional recording, mixing, and mastering).
+- AUXILIARY STUDIO (Production, songwriting, and podcasts).
+- PHOTO / FILMING STUDIO (Cyclorama wall, lighting grid, and set area).
+
+3. SMART BOOKING SYSTEM & BUSINESS RULES:
+- "Space Only" vs. "Space + Talent" Booking: An artist can book just the "Main Studio" by the hour, OR book the "Main Studio + an In-House Producer" who is available during that specific time block.
+- The same applies to the audiovisual section: Users can book the "Photo Studio" alone, or include a "Photographer/Film Maker" from the staff in the same booking.
+- Overlap Prevention: The database must strictly prevent booking the same room or the same professional across overlapping or identical time blocks.
+- Minimum Time Slots: Bookings are handled in configurable, specific hourly blocks.
+
+4. REQUIRED FRONTEND MODULES (UI/UX):
+- Artist Dashboard: A clean view of upcoming sessions, a date/time availability search engine, and a roster of producers/photographers filterable by specialty.
+- Interactive Calendar: Implement a visual calendar interface where professionals see their personal schedule and the admin sees the master-grid of all rooms.
+- Professional Profiles: Aesthetic cards displaying bio, specialties (e.g., Tech House, Minimal Deep Tech, Editorial Portrait, Music Video Direction), and hourly rates.
+
+5. SUGGESTED TECH STACK:
+- Backend: Node.js (Express) with a relational database (PostgreSQL/SQLite) to ensure the strict integrity of booking relations.
+- Frontend: React with Tailwind CSS for a sharp, interactive, and ultra-responsive user interface.

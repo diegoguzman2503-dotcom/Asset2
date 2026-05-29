@@ -1,0 +1,32 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "8M-fkEAkmHxZrpesQsXhv"
+uri = "file://artifacts/mobile/assets/images/icon.png"
+type = "image"
+title = "studio booking app icon"
+
+[[generated]]
+id = "hGSwAz36oxLx_chxcvlyL"
+uri = "file://artifacts/mobile/assets/images/studio-hero.png"
+type = "image"
+title = "studio hero image"
+
+[[generated]]
+id = "6KCvFf7stIahi4TJX044A"
+uri = "file://artifacts/mobile/assets/images/main-studio.png"
+type = "image"
+title = "main recording studio"
+
+[[generated]]
+id = "wLuZOjKhCEnwQnI_eHZbD"
+uri = "file://artifacts/mobile/assets/images/photo-studio.png"
+type = "image"
+title = "photo film studio"
+
+[[generated]]
+id = "Ozcz6dIXBOHyPzpE-5BSv"
+uri = "file://artifacts/mobile/assets/images/aux-studio.png"
+type = "image"
+title = "auxiliary podcast studio"
