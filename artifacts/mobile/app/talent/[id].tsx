@@ -1,4 +1,5 @@
 import { Feather } from "@expo/vector-icons";
+import * as Linking from "expo-linking";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useMemo } from "react";
 import {
@@ -37,7 +38,14 @@ export default function TalentDetailScreen() {
 
   if (!talent) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" }}>
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: colors.background,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
         <Text style={{ color: colors.foreground }}>Profile not found</Text>
       </View>
     );
@@ -45,6 +53,14 @@ export default function TalentDetailScreen() {
 
   const roleColor = talent.avatarColor ?? colors.primary;
   const s = styles(colors);
+
+  const hasSpotify = !!talent.spotifyUrl;
+  const hasAppleMusic = !!talent.appleMusicUrl;
+  const hasStreamingLinks = hasSpotify || hasAppleMusic;
+
+  function openLink(url: string) {
+    Linking.openURL(url).catch(() => {});
+  }
 
   return (
     <View style={[s.root, { backgroundColor: colors.background }]}>
@@ -54,9 +70,7 @@ export default function TalentDetailScreen() {
             <Feather name="arrow-left" size={20} color={colors.foreground} />
           </TouchableOpacity>
 
-          <View
-            style={[s.avatar, { backgroundColor: roleColor }]}
-          >
+          <View style={[s.avatar, { backgroundColor: roleColor }]}>
             <Text style={s.avatarText}>{talent.name.charAt(0).toUpperCase()}</Text>
           </View>
 
@@ -75,25 +89,71 @@ export default function TalentDetailScreen() {
           </View>
 
           {talent.approved && (
-            <View style={[s.verifiedBadge, { backgroundColor: `${colors.success}15` }]}>
+            <View
+              style={[
+                s.verifiedBadge,
+                { backgroundColor: `${colors.success}15` },
+              ]}
+            >
               <Feather name="check-circle" size={12} color={colors.success} />
               <Text style={[s.verifiedText, { color: colors.success }]}>
                 Verified Professional
               </Text>
             </View>
           )}
+
+          {hasStreamingLinks && (
+            <View style={s.streamingRow}>
+              {hasSpotify && (
+                <TouchableOpacity
+                  style={[
+                    s.streamingBtn,
+                    { backgroundColor: "#1DB95415", borderColor: "#1DB95430" },
+                  ]}
+                  onPress={() => openLink(talent.spotifyUrl!)}
+                  activeOpacity={0.8}
+                >
+                  <Feather name="music" size={13} color="#1DB954" />
+                  <Text style={[s.streamingBtnText, { color: "#1DB954" }]}>
+                    Spotify
+                  </Text>
+                  <Feather name="external-link" size={10} color="#1DB95480" />
+                </TouchableOpacity>
+              )}
+              {hasAppleMusic && (
+                <TouchableOpacity
+                  style={[
+                    s.streamingBtn,
+                    { backgroundColor: "#FC3C4415", borderColor: "#FC3C4430" },
+                  ]}
+                  onPress={() => openLink(talent.appleMusicUrl!)}
+                  activeOpacity={0.8}
+                >
+                  <Feather name="headphones" size={13} color="#FC3C44" />
+                  <Text style={[s.streamingBtnText, { color: "#FC3C44" }]}>
+                    Apple Music
+                  </Text>
+                  <Feather name="external-link" size={10} color="#FC3C4480" />
+                </TouchableOpacity>
+              )}
+            </View>
+          )}
         </View>
 
         <View style={s.rateSection}>
           <Text style={[s.rate, { color: roleColor }]}>${talent.hourlyRate}</Text>
-          <Text style={[s.rateUnit, { color: colors.mutedForeground }]}>/hour</Text>
+          <Text style={[s.rateUnit, { color: colors.mutedForeground }]}>
+            /hour
+          </Text>
         </View>
 
         <View style={s.content}>
           {talent.bio && (
             <>
               <Text style={s.sectionTitle}>About</Text>
-              <Text style={[s.bio, { color: colors.mutedForeground }]}>{talent.bio}</Text>
+              <Text style={[s.bio, { color: colors.mutedForeground }]}>
+                {talent.bio}
+              </Text>
             </>
           )}
 
@@ -138,18 +198,35 @@ export default function TalentDetailScreen() {
                       ]}
                     >
                       <View
-                        style={[s.scheduleDot, { backgroundColor: space?.accentColor ?? colors.primary }]}
+                        style={[
+                          s.scheduleDot,
+                          {
+                            backgroundColor:
+                              space?.accentColor ?? colors.primary,
+                          },
+                        ]}
                       />
                       <View>
-                        <Text style={[s.scheduleDate, { color: colors.foreground }]}>
+                        <Text
+                          style={[
+                            s.scheduleDate,
+                            { color: colors.foreground },
+                          ]}
+                        >
                           {dateObj.toLocaleDateString("en-US", {
                             weekday: "short",
                             month: "short",
                             day: "numeric",
                           })}
                         </Text>
-                        <Text style={[s.scheduleTime, { color: colors.mutedForeground }]}>
-                          {HOURS[b.startHour]}–{HOURS[b.endHour]} · {space?.name}
+                        <Text
+                          style={[
+                            s.scheduleTime,
+                            { color: colors.mutedForeground },
+                          ]}
+                        >
+                          {HOURS[b.startHour]}–{HOURS[b.endHour]} ·{" "}
+                          {space?.name}
                         </Text>
                       </View>
                     </View>
@@ -183,7 +260,9 @@ export default function TalentDetailScreen() {
             activeOpacity={0.85}
           >
             <Feather name="calendar" size={17} color="#fff" />
-            <Text style={s.bookBtnText}>Book with {talent.name.split(" ")[0]}</Text>
+            <Text style={s.bookBtnText}>
+              Book with {talent.name.split(" ")[0]}
+            </Text>
           </TouchableOpacity>
         </View>
       )}
@@ -231,7 +310,12 @@ function styles(colors: ReturnType<typeof useColors>) {
       color: colors.foreground,
       marginBottom: 6,
     },
-    roleRow: { flexDirection: "row", alignItems: "center", gap: 5, marginBottom: 10 },
+    roleRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 5,
+      marginBottom: 10,
+    },
     roleText: { fontSize: 13, fontFamily: "Inter_500Medium" },
     verifiedBadge: {
       flexDirection: "row",
@@ -240,8 +324,24 @@ function styles(colors: ReturnType<typeof useColors>) {
       paddingHorizontal: 12,
       paddingVertical: 5,
       borderRadius: 20,
+      marginBottom: 12,
     },
     verifiedText: { fontSize: 12, fontFamily: "Inter_500Medium" },
+    streamingRow: {
+      flexDirection: "row",
+      gap: 8,
+      marginTop: 4,
+    },
+    streamingBtn: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 5,
+      paddingHorizontal: 12,
+      paddingVertical: 7,
+      borderRadius: 20,
+      borderWidth: 1,
+    },
+    streamingBtnText: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
     rateSection: {
       flexDirection: "row",
       alignItems: "baseline",
@@ -286,7 +386,11 @@ function styles(colors: ReturnType<typeof useColors>) {
       borderWidth: 1,
     },
     scheduleDot: { width: 8, height: 8, borderRadius: 4 },
-    scheduleDate: { fontSize: 13, fontFamily: "Inter_600SemiBold", marginBottom: 2 },
+    scheduleDate: {
+      fontSize: 13,
+      fontFamily: "Inter_600SemiBold",
+      marginBottom: 2,
+    },
     scheduleTime: { fontSize: 12, fontFamily: "Inter_400Regular" },
     footer: {
       paddingHorizontal: 20,

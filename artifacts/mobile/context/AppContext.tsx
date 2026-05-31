@@ -8,9 +8,11 @@ import React, {
 } from "react";
 import {
   SEED_BOOKINGS,
+  SEED_POSTS,
   SEED_SPACES,
   SEED_USERS,
   type Booking,
+  type Post,
   type Space,
   type User,
 } from "@/data/seed";
@@ -19,6 +21,7 @@ interface AppContextValue {
   spaces: Space[];
   bookings: Booking[];
   users: User[];
+  posts: Post[];
   addBooking: (booking: Omit<Booking, "id" | "createdAt">) => Promise<void>;
   updateBookingStatus: (
     id: string,
@@ -39,22 +42,28 @@ interface AppContextValue {
   ) => boolean;
   refreshUsers: () => Promise<void>;
   approveUser: (userId: string) => Promise<void>;
+  addPost: (post: Omit<Post, "id" | "createdAt" | "likes">) => Promise<void>;
+  likePost: (postId: string, userId: string) => Promise<void>;
+  deletePost: (postId: string) => Promise<void>;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
 
 const BOOKINGS_KEY = "@studio_bookings";
 const USERS_KEY = "@studio_users";
+const POSTS_KEY = "@studio_posts";
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [spaces] = useState<Space[]>(SEED_SPACES);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [users, setUsers] = useState<User[]>([]);
+  const [posts, setPosts] = useState<Post[]>([]);
 
   const loadData = useCallback(async () => {
-    const [storedBookings, storedUsers] = await Promise.all([
+    const [storedBookings, storedUsers, storedPosts] = await Promise.all([
       AsyncStorage.getItem(BOOKINGS_KEY),
       AsyncStorage.getItem(USERS_KEY),
+      AsyncStorage.getItem(POSTS_KEY),
     ]);
 
     if (storedBookings) {
@@ -69,6 +78,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     } else {
       setUsers(SEED_USERS);
       await AsyncStorage.setItem(USERS_KEY, JSON.stringify(SEED_USERS));
+    }
+
+    if (storedPosts) {
+      setPosts(JSON.parse(storedPosts) as Post[]);
+    } else {
+      setPosts(SEED_POSTS);
+      await AsyncStorage.setItem(POSTS_KEY, JSON.stringify(SEED_POSTS));
     }
   }, []);
 
@@ -137,7 +153,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const updateBookingStatus = useCallback(
     async (id: string, status: Booking["status"]) => {
-      const updated = bookings.map((b) => (b.id === id ? { ...b, status } : b));
+      const updated = bookings.map((b) =>
+        b.id === id ? { ...b, status } : b
+      );
       setBookings(updated);
       await AsyncStorage.setItem(BOOKINGS_KEY, JSON.stringify(updated));
     },
@@ -155,18 +173,64 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [users]
   );
 
+  const addPost = useCallback(
+    async (post: Omit<Post, "id" | "createdAt" | "likes">) => {
+      const newPost: Post = {
+        ...post,
+        id: `post-${Date.now()}`,
+        likes: [],
+        createdAt: new Date().toISOString(),
+      };
+      const updated = [newPost, ...posts];
+      setPosts(updated);
+      await AsyncStorage.setItem(POSTS_KEY, JSON.stringify(updated));
+    },
+    [posts]
+  );
+
+  const likePost = useCallback(
+    async (postId: string, userId: string) => {
+      const updated = posts.map((p) => {
+        if (p.id !== postId) return p;
+        const liked = p.likes.includes(userId);
+        return {
+          ...p,
+          likes: liked
+            ? p.likes.filter((id) => id !== userId)
+            : [...p.likes, userId],
+        };
+      });
+      setPosts(updated);
+      await AsyncStorage.setItem(POSTS_KEY, JSON.stringify(updated));
+    },
+    [posts]
+  );
+
+  const deletePost = useCallback(
+    async (postId: string) => {
+      const updated = posts.filter((p) => p.id !== postId);
+      setPosts(updated);
+      await AsyncStorage.setItem(POSTS_KEY, JSON.stringify(updated));
+    },
+    [posts]
+  );
+
   return (
     <AppContext.Provider
       value={{
         spaces,
         bookings,
         users,
+        posts,
         addBooking,
         updateBookingStatus,
         isSlotAvailable,
         isTalentAvailable,
         refreshUsers,
         approveUser,
+        addPost,
+        likePost,
+        deletePost,
       }}
     >
       {children}

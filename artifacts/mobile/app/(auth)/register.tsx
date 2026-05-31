@@ -64,6 +64,7 @@ export default function RegisterScreen() {
   const [selectedRole, setSelectedRole] = useState<UserRole>("client");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -71,7 +72,7 @@ export default function RegisterScreen() {
   const s = styles(colors);
 
   async function handleRegister() {
-    if (!name.trim() || !email.trim() || !password.trim()) {
+    if (!name.trim() || !email.trim() || !phone.trim() || !password.trim()) {
       setError("Please fill in all fields");
       return;
     }
@@ -79,15 +80,26 @@ export default function RegisterScreen() {
       setError("Password must be at least 6 characters");
       return;
     }
+    if (phone.replace(/\D/g, "").length < 7) {
+      setError("Please enter a valid phone number");
+      return;
+    }
     setLoading(true);
     setError("");
-    const ok = await register(name.trim(), email.trim(), password, selectedRole);
+    const ok = await register(
+      name.trim(),
+      email.trim(),
+      password,
+      phone.trim(),
+      selectedRole
+    );
     setLoading(false);
     if (!ok) {
       setError("Email already registered");
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     } else {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      router.replace("/(auth)/verify-email");
     }
   }
 
@@ -111,13 +123,29 @@ export default function RegisterScreen() {
           <Feather name="arrow-left" size={20} color={colors.foreground} />
         </TouchableOpacity>
 
+        <View style={s.stepRow}>
+          {[1, 2].map((n) => (
+            <View
+              key={n}
+              style={[
+                s.stepDot,
+                {
+                  backgroundColor:
+                    n <= step ? colors.primary : colors.secondary,
+                  width: n === step ? 24 : 8,
+                },
+              ]}
+            />
+          ))}
+        </View>
+
         <Text style={s.title}>
           {step === 1 ? "Choose Your Role" : "Create Account"}
         </Text>
         <Text style={s.subtitle}>
           {step === 1
             ? "Select how you'll use Studio Complex"
-            : "Set up your profile"}
+            : "Complete your profile details"}
         </Text>
 
         {step === 1 && (
@@ -192,7 +220,8 @@ export default function RegisterScreen() {
             >
               <Feather
                 name={
-                  (ROLES.find((r) => r.id === selectedRole)?.icon ?? "user") as any
+                  (ROLES.find((r) => r.id === selectedRole)?.icon ??
+                    "user") as any
                 }
                 size={12}
                 color={
@@ -240,12 +269,30 @@ export default function RegisterScreen() {
               />
               <TextInput
                 style={s.input}
-                placeholder="Email"
+                placeholder="Email Address"
                 placeholderTextColor={colors.mutedForeground}
                 value={email}
                 onChangeText={setEmail}
                 autoCapitalize="none"
                 keyboardType="email-address"
+                autoCorrect={false}
+              />
+            </View>
+
+            <View style={s.inputWrap}>
+              <Feather
+                name="phone"
+                size={16}
+                color={colors.mutedForeground}
+                style={s.inputIcon}
+              />
+              <TextInput
+                style={s.input}
+                placeholder="Phone Number"
+                placeholderTextColor={colors.mutedForeground}
+                value={phone}
+                onChangeText={setPhone}
+                keyboardType="phone-pad"
                 autoCorrect={false}
               />
             </View>
@@ -269,19 +316,23 @@ export default function RegisterScreen() {
 
             {error ? <Text style={s.errorText}>{error}</Text> : null}
 
-            {(selectedRole === "producer" || selectedRole === "photographer") && (
+            {(selectedRole === "producer" ||
+              selectedRole === "photographer") && (
               <View style={s.approvalNotice}>
-                <Feather
-                  name="info"
-                  size={14}
-                  color={colors.warning}
-                />
+                <Feather name="info" size={14} color={colors.warning} />
                 <Text style={s.approvalText}>
                   Professional accounts require admin approval before you can
                   accept bookings.
                 </Text>
               </View>
             )}
+
+            <View style={s.verifyNotice}>
+              <Feather name="shield" size={14} color={colors.primary} />
+              <Text style={s.verifyText}>
+                You'll verify your email and phone number in the next steps.
+              </Text>
+            </View>
 
             <TouchableOpacity
               style={[s.registerBtn, loading && { opacity: 0.7 }]}
@@ -292,7 +343,10 @@ export default function RegisterScreen() {
               {loading ? (
                 <ActivityIndicator color="#fff" size="small" />
               ) : (
-                <Text style={s.registerBtnText}>Create Account</Text>
+                <>
+                  <Text style={s.registerBtnText}>Create Account</Text>
+                  <Feather name="arrow-right" size={18} color="#fff" />
+                </>
               )}
             </TouchableOpacity>
           </View>
@@ -323,7 +377,18 @@ function styles(colors: ReturnType<typeof useColors>) {
       backgroundColor: colors.secondary,
       alignItems: "center",
       justifyContent: "center",
-      marginBottom: 24,
+      marginBottom: 16,
+    },
+    stepRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      marginBottom: 20,
+    },
+    stepDot: {
+      height: 8,
+      borderRadius: 4,
+      backgroundColor: colors.secondary,
     },
     title: {
       fontSize: 24,
@@ -407,10 +472,7 @@ function styles(colors: ReturnType<typeof useColors>) {
       borderWidth: 1,
       marginBottom: 4,
     },
-    roleTagText: {
-      fontSize: 12,
-      fontFamily: "Inter_500Medium",
-    },
+    roleTagText: { fontSize: 12, fontFamily: "Inter_500Medium" },
     inputWrap: {
       flexDirection: "row",
       alignItems: "center",
@@ -450,12 +512,31 @@ function styles(colors: ReturnType<typeof useColors>) {
       fontFamily: "Inter_400Regular",
       lineHeight: 18,
     },
+    verifyNotice: {
+      flexDirection: "row",
+      alignItems: "flex-start",
+      gap: 8,
+      backgroundColor: `${colors.primary}10`,
+      borderRadius: 10,
+      padding: 12,
+      borderWidth: 1,
+      borderColor: `${colors.primary}25`,
+    },
+    verifyText: {
+      flex: 1,
+      fontSize: 12,
+      color: colors.primary,
+      fontFamily: "Inter_400Regular",
+      lineHeight: 18,
+    },
     registerBtn: {
       backgroundColor: colors.primary,
       borderRadius: 12,
       height: 52,
       alignItems: "center",
       justifyContent: "center",
+      flexDirection: "row",
+      gap: 8,
       marginTop: 4,
     },
     registerBtnText: {

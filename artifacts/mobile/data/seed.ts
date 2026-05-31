@@ -1,16 +1,23 @@
 export type UserRole = "client" | "producer" | "photographer" | "admin";
+export type PostType = "status" | "project" | "music_embed";
+export type MusicPlatform = "spotify" | "apple_music" | "unknown";
 
 export interface User {
   id: string;
   name: string;
   email: string;
   password: string;
+  phone?: string;
   role: UserRole;
   bio?: string;
   specialties?: string[];
   hourlyRate?: number;
   approved?: boolean;
   avatarColor?: string;
+  emailVerified?: boolean;
+  phoneVerified?: boolean;
+  spotifyUrl?: string;
+  appleMusicUrl?: string;
 }
 
 export interface Space {
@@ -39,6 +46,20 @@ export interface Booking {
   createdAt: string;
 }
 
+export interface Post {
+  id: string;
+  authorId: string;
+  type: PostType;
+  text?: string;
+  title?: string;
+  description?: string;
+  streamingLink?: string;
+  musicLink?: string;
+  musicPlatform?: MusicPlatform;
+  likes: string[];
+  createdAt: string;
+}
+
 export const SEED_USERS: User[] = [
   {
     id: "user-admin",
@@ -47,6 +68,8 @@ export const SEED_USERS: User[] = [
     password: "admin123",
     role: "admin",
     avatarColor: "#7C5CF6",
+    emailVerified: true,
+    phoneVerified: true,
   },
   {
     id: "user-client-1",
@@ -56,6 +79,10 @@ export const SEED_USERS: User[] = [
     role: "client",
     bio: "Independent artist releasing my debut album.",
     avatarColor: "#00D4FF",
+    emailVerified: true,
+    phoneVerified: true,
+    spotifyUrl: "https://open.spotify.com/artist/example",
+    appleMusicUrl: "https://music.apple.com/us/artist/example",
   },
   {
     id: "user-producer-1",
@@ -68,6 +95,9 @@ export const SEED_USERS: User[] = [
     hourlyRate: 120,
     approved: true,
     avatarColor: "#FF6B6B",
+    emailVerified: true,
+    phoneVerified: true,
+    spotifyUrl: "https://open.spotify.com/artist/example2",
   },
   {
     id: "user-producer-2",
@@ -80,6 +110,8 @@ export const SEED_USERS: User[] = [
     hourlyRate: 95,
     approved: true,
     avatarColor: "#FFB020",
+    emailVerified: true,
+    phoneVerified: true,
   },
   {
     id: "user-photo-1",
@@ -97,6 +129,9 @@ export const SEED_USERS: User[] = [
     hourlyRate: 150,
     approved: true,
     avatarColor: "#00C48C",
+    emailVerified: true,
+    phoneVerified: true,
+    appleMusicUrl: "https://music.apple.com/us/artist/example3",
   },
   {
     id: "user-photo-2",
@@ -114,6 +149,8 @@ export const SEED_USERS: User[] = [
     hourlyRate: 180,
     approved: true,
     avatarColor: "#FF9500",
+    emailVerified: true,
+    phoneVerified: true,
   },
 ];
 
@@ -177,6 +214,10 @@ function todayStr(offsetDays: number = 0): string {
   return d.toISOString().split("T")[0] as string;
 }
 
+function hoursAgo(h: number): string {
+  return new Date(Date.now() - h * 60 * 60 * 1000).toISOString();
+}
+
 export const SEED_BOOKINGS: Booking[] = [
   {
     id: "booking-1",
@@ -229,5 +270,56 @@ export const SEED_BOOKINGS: Booking[] = [
     totalAmount: 600,
     type: "space_only",
     createdAt: new Date().toISOString(),
+  },
+];
+
+export const SEED_POSTS: Post[] = [
+  {
+    id: "post-1",
+    authorId: "user-client-1",
+    type: "status",
+    text: "Just wrapped up my first recording session at Studio Complex. The Main Studio's SSL console is absolutely incredible — the low-end response alone is worth every penny. Can't wait to come back next week!",
+    likes: ["user-producer-1", "user-photo-1"],
+    createdAt: hoursAgo(2),
+  },
+  {
+    id: "post-2",
+    authorId: "user-producer-1",
+    type: "project",
+    title: "Midnight Frequencies EP",
+    description:
+      "New EP out now — 5 tracks of deep electronic soul. Recorded and mixed entirely here at Studio Complex over six sessions. Stream on all platforms and let me know what you think.",
+    streamingLink: "https://open.spotify.com/album/example",
+    likes: ["user-client-1", "user-photo-1", "user-photo-2"],
+    createdAt: hoursAgo(6),
+  },
+  {
+    id: "post-3",
+    authorId: "user-photo-1",
+    type: "music_embed",
+    text: "Been playing this on repeat while editing the press shots from yesterday's shoot. Pure vibe.",
+    musicLink: "https://open.spotify.com/track/4iV5W9uYEdYUVa79Axb7Rh",
+    musicPlatform: "spotify",
+    likes: ["user-client-1", "user-producer-2"],
+    createdAt: hoursAgo(24),
+  },
+  {
+    id: "post-4",
+    authorId: "user-producer-2",
+    type: "status",
+    text: "Opening up availability next week for mixing & mastering sessions. Rate includes Aux Studio time. Two slots left for May — hit me up before they're gone.",
+    likes: [],
+    createdAt: hoursAgo(48),
+  },
+  {
+    id: "post-5",
+    authorId: "user-photo-2",
+    type: "project",
+    title: "Neon Nights — Music Video",
+    description:
+      "Directed the new music video for emerging artist Leo Drake. Shot entirely in the Photo/Film Studio using practical neon lighting. Full video now available on all streaming platforms.",
+    streamingLink: "https://music.apple.com/us/music-video/example",
+    likes: ["user-client-1", "user-producer-1", "user-photo-1"],
+    createdAt: hoursAgo(72),
   },
 ];

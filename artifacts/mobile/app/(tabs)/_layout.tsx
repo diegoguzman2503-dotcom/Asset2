@@ -27,6 +27,10 @@ function NativeTabLayout({ role }: { role: string }) {
           <Label>Explore</Label>
         </NativeTabs.Trigger>
       )}
+      <NativeTabs.Trigger name="feed">
+        <Icon sf={{ default: "rectangle.stack", selected: "rectangle.stack.fill" }} />
+        <Label>Feed</Label>
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="bookings">
         <Icon sf={{ default: "calendar", selected: "calendar.badge.plus" }} />
         <Label>{isAdmin ? "Bookings" : isPro ? "Sessions" : "Bookings"}</Label>
@@ -116,6 +120,18 @@ function ClassicTabLayout({ role }: { role: string }) {
           options={{ href: null }}
         />
       )}
+      <Tabs.Screen
+        name="feed"
+        options={{
+          title: "Feed",
+          tabBarIcon: ({ color }) =>
+            isIOS ? (
+              <SymbolView name="rectangle.stack" tintColor={color} size={22} />
+            ) : (
+              <Feather name="rss" size={21} color={color} />
+            ),
+        }}
+      />
       <Tabs.Screen
         name="bookings"
         options={{

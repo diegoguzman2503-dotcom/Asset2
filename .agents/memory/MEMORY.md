@@ -1,0 +1,2 @@
+- [Verification flow](verification-flow.md) — registration now has a 3-step mock OTP flow (register → verify-email → verify-phone); mock code is always 123456; pendingUser stored in @studio_pending_user AsyncStorage key until fully verified.
+- [Post types](post-types.md) — Community Feed supports 3 post types (status, project, music_embed); music_embed detects Spotify vs Apple Music by URL; posts stored in @studio_posts AsyncStorage key with SEED_POSTS as default.
