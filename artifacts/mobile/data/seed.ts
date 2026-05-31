@@ -1,5 +1,5 @@
 export type UserRole = "client" | "producer" | "photographer" | "admin";
-export type PostType = "status" | "project" | "music_embed";
+export type PostType = "status" | "project" | "music_embed" | "audio";
 export type MusicPlatform = "spotify" | "apple_music" | "unknown";
 
 export interface User {
@@ -56,7 +56,24 @@ export interface Post {
   streamingLink?: string;
   musicLink?: string;
   musicPlatform?: MusicPlatform;
+  audioTitle?: string;
+  audioDuration?: number;
+  audioUrl?: string;
   likes: string[];
+  createdAt: string;
+}
+
+export interface ShortVideo {
+  id: string;
+  authorId: string;
+  title: string;
+  description?: string;
+  gradientColors: [string, string];
+  accentColor: string;
+  category: string;
+  likes: string[];
+  comments: number;
+  shares: number;
   createdAt: string;
 }
 
@@ -295,6 +312,17 @@ export const SEED_POSTS: Post[] = [
   },
   {
     id: "post-3",
+    authorId: "user-producer-2",
+    type: "audio",
+    text: "New trap beat I cooked up overnight. Sitting at 140bpm, heavy 808s. Available for licensing — DM me.",
+    audioTitle: "Dark Matter (Demo)",
+    audioDuration: 203,
+    audioUrl: "https://cdn.studio-complex.demo/beats/dark-matter.mp3",
+    likes: ["user-client-1", "user-photo-1", "user-photo-2", "user-producer-1"],
+    createdAt: hoursAgo(12),
+  },
+  {
+    id: "post-4",
     authorId: "user-photo-1",
     type: "music_embed",
     text: "Been playing this on repeat while editing the press shots from yesterday's shoot. Pure vibe.",
@@ -304,7 +332,18 @@ export const SEED_POSTS: Post[] = [
     createdAt: hoursAgo(24),
   },
   {
-    id: "post-4",
+    id: "post-5",
+    authorId: "user-producer-1",
+    type: "audio",
+    text: "Studio session snippet — testing the room mics on this ambient piece. Full track drops Friday.",
+    audioTitle: "3AM Sessions (Ambient Preview)",
+    audioDuration: 118,
+    audioUrl: "https://cdn.studio-complex.demo/beats/3am-sessions.mp3",
+    likes: ["user-client-1"],
+    createdAt: hoursAgo(36),
+  },
+  {
+    id: "post-6",
     authorId: "user-producer-2",
     type: "status",
     text: "Opening up availability next week for mixing & mastering sessions. Rate includes Aux Studio time. Two slots left for May — hit me up before they're gone.",
@@ -312,7 +351,7 @@ export const SEED_POSTS: Post[] = [
     createdAt: hoursAgo(48),
   },
   {
-    id: "post-5",
+    id: "post-7",
     authorId: "user-photo-2",
     type: "project",
     title: "Neon Nights — Music Video",
@@ -321,5 +360,86 @@ export const SEED_POSTS: Post[] = [
     streamingLink: "https://music.apple.com/us/music-video/example",
     likes: ["user-client-1", "user-producer-1", "user-photo-1"],
     createdAt: hoursAgo(72),
+  },
+];
+
+export const SEED_SHORTS: ShortVideo[] = [
+  {
+    id: "short-1",
+    authorId: "user-producer-1",
+    title: "Midnight studio session 🎹",
+    description: "4AM vibes in the Main Studio. Just me, the SSL, and this melody that wouldn't leave my head.",
+    gradientColors: ["#1a0533", "#4a1068"],
+    accentColor: "#7C5CF6",
+    category: "Behind The Scenes",
+    likes: ["user-client-1", "user-photo-1", "user-photo-2"],
+    comments: 14,
+    shares: 7,
+    createdAt: hoursAgo(3),
+  },
+  {
+    id: "short-2",
+    authorId: "user-photo-2",
+    title: "Lighting rig setup timelapse ⚡",
+    description: "Full cyclorama setup for the Neon Nights shoot. What took 2 hours in 30 seconds.",
+    gradientColors: ["#001233", "#023e8a"],
+    accentColor: "#00D4FF",
+    category: "Photography",
+    likes: ["user-client-1", "user-producer-1"],
+    comments: 8,
+    shares: 12,
+    createdAt: hoursAgo(8),
+  },
+  {
+    id: "short-3",
+    authorId: "user-client-1",
+    title: "Vocal booth take #47 😅",
+    description: "Finally nailed it. The isolation in that booth is next level — zero bleed, pure signal.",
+    gradientColors: ["#0d1b2a", "#1b4332"],
+    accentColor: "#00C48C",
+    category: "Recording",
+    likes: ["user-producer-1", "user-photo-1", "user-producer-2"],
+    comments: 22,
+    shares: 5,
+    createdAt: hoursAgo(18),
+  },
+  {
+    id: "short-4",
+    authorId: "user-photo-1",
+    title: "Golden hour portrait session ✨",
+    description: "When the lighting just clicks. No editing needed — straight out of camera.",
+    gradientColors: ["#2d1b00", "#7c4f00"],
+    accentColor: "#FFB020",
+    category: "Photography",
+    likes: ["user-client-1", "user-producer-2"],
+    comments: 31,
+    shares: 19,
+    createdAt: hoursAgo(32),
+  },
+  {
+    id: "short-5",
+    authorId: "user-producer-2",
+    title: "808 bass design from scratch 🔊",
+    description: "How I built this bass patch in Serum — starting from a sine wave and getting that chest-thump.",
+    gradientColors: ["#1a0000", "#5c0000"],
+    accentColor: "#FF6B6B",
+    category: "Production Tutorial",
+    likes: ["user-producer-1", "user-client-1", "user-photo-2"],
+    comments: 45,
+    shares: 28,
+    createdAt: hoursAgo(50),
+  },
+  {
+    id: "short-6",
+    authorId: "user-photo-2",
+    title: "Short film — Black & White 🎞️",
+    description: "30-second excerpt from 'Static', a noir short we shot here last month.",
+    gradientColors: ["#111111", "#333333"],
+    accentColor: "#aaaaaa",
+    category: "Film",
+    likes: ["user-client-1", "user-photo-1", "user-producer-1", "user-producer-2"],
+    comments: 17,
+    shares: 11,
+    createdAt: hoursAgo(96),
   },
 ];

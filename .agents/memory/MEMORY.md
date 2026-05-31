@@ -1,2 +1,5 @@
-- [Verification flow](verification-flow.md) — registration now has a 3-step mock OTP flow (register → verify-email → verify-phone); mock code is always 123456; pendingUser stored in @studio_pending_user AsyncStorage key until fully verified.
-- [Post types](post-types.md) — Community Feed supports 3 post types (status, project, music_embed); music_embed detects Spotify vs Apple Music by URL; posts stored in @studio_posts AsyncStorage key with SEED_POSTS as default.
+- [Verification flow](verification-flow.md) — registration has a 3-step mock OTP flow (register → verify-email → verify-phone); mock code is always 123456; pendingUser stored in @studio_pending_user AsyncStorage key until fully verified.
+- [Post types](post-types.md) — Community Feed supports 4 post types (status, project, music_embed, audio); audio has audioDuration+audioTitle+audioUrl; posts stored in @studio_posts AsyncStorage.
+- [AudioPlayer component](audio-player.md) — simulated (no expo-av), uses setInterval + Animated.Value; compact and full modes use separate typed style objects (cs/fs) to avoid TS union errors.
+- [Language context](language-context.md) — LanguageProvider wraps inside AppProvider in _layout.tsx; lang persisted to @studio_lang; useLang() provides t(key: TKey) typed against translations.en.
+- [Shorts screen](shorts-screen.md) — FlatList with pagingEnabled + viewAreaCoveragePercentThreshold (NOT itemVisibilityPercentThreshold); ITEM_HEIGHT = SCREEN_H on native, capped at 700 on web; seed data in SEED_SHORTS in seed.ts.

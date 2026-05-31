@@ -1,61 +1,29 @@
 import { BlurView } from "expo-blur";
-import { isLiquidGlassAvailable } from "expo-glass-effect";
 import { Tabs } from "expo-router";
-import { Icon, Label, NativeTabs } from "expo-router/unstable-native-tabs";
-import { SymbolView } from "expo-symbols";
 import { Feather } from "@expo/vector-icons";
+import { SymbolView } from "expo-symbols";
 import React from "react";
 import { Platform, StyleSheet, View, useColorScheme } from "react-native";
 
 import { useAuth } from "@/context/AuthContext";
+import { useLang } from "@/context/LanguageContext";
 import { useColors } from "@/hooks/useColors";
 
-function NativeTabLayout({ role }: { role: string }) {
-  const isClient = role === "client";
-  const isAdmin = role === "admin";
-  const isPro = role === "producer" || role === "photographer";
-
-  return (
-    <NativeTabs>
-      <NativeTabs.Trigger name="index">
-        <Icon sf={{ default: "house", selected: "house.fill" }} />
-        <Label>{isAdmin ? "Dashboard" : "Home"}</Label>
-      </NativeTabs.Trigger>
-      {isClient && (
-        <NativeTabs.Trigger name="explore">
-          <Icon sf={{ default: "safari", selected: "safari.fill" }} />
-          <Label>Explore</Label>
-        </NativeTabs.Trigger>
-      )}
-      <NativeTabs.Trigger name="feed">
-        <Icon sf={{ default: "rectangle.stack", selected: "rectangle.stack.fill" }} />
-        <Label>Feed</Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="bookings">
-        <Icon sf={{ default: "calendar", selected: "calendar.badge.plus" }} />
-        <Label>{isAdmin ? "Bookings" : isPro ? "Sessions" : "Bookings"}</Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="calendar">
-        <Icon sf={{ default: "calendar.day.timeline.left", selected: "calendar.day.timeline.left" }} />
-        <Label>Calendar</Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="profile">
-        <Icon sf={{ default: "person", selected: "person.fill" }} />
-        <Label>Profile</Label>
-      </NativeTabs.Trigger>
-    </NativeTabs>
-  );
-}
-
-function ClassicTabLayout({ role }: { role: string }) {
+export default function TabLayout() {
+  const { user } = useAuth();
   const colors = useColors();
+  const { t } = useLang();
   const colorScheme = useColorScheme();
   const isDark = colorScheme === "dark";
   const isIOS = Platform.OS === "ios";
   const isWeb = Platform.OS === "web";
-  const isClient = role === "client";
+
+  const role = user?.role ?? "client";
   const isAdmin = role === "admin";
   const isPro = role === "producer" || role === "photographer";
+  const isClient = role === "client";
+
+  const bookingsLabel = isAdmin ? t("bookings") : isPro ? t("sessions") : t("bookings");
 
   return (
     <Tabs
@@ -69,7 +37,7 @@ function ClassicTabLayout({ role }: { role: string }) {
           borderTopWidth: 1,
           borderTopColor: colors.border,
           elevation: 0,
-          ...(isWeb ? { height: 84 } : {}),
+          ...(isWeb ? { height: 68 } : {}),
         },
         tabBarBackground: () =>
           isIOS ? (
@@ -92,7 +60,7 @@ function ClassicTabLayout({ role }: { role: string }) {
       <Tabs.Screen
         name="index"
         options={{
-          title: isAdmin ? "Dashboard" : "Home",
+          title: isAdmin ? t("dashboard") : t("home"),
           tabBarIcon: ({ color }) =>
             isIOS ? (
               <SymbolView name="house" tintColor={color} size={22} />
@@ -101,41 +69,50 @@ function ClassicTabLayout({ role }: { role: string }) {
             ),
         }}
       />
-      {isClient ? (
-        <Tabs.Screen
-          name="explore"
-          options={{
-            title: "Explore",
-            tabBarIcon: ({ color }) =>
-              isIOS ? (
-                <SymbolView name="safari" tintColor={color} size={22} />
-              ) : (
-                <Feather name="search" size={21} color={color} />
-              ),
-          }}
-        />
-      ) : (
-        <Tabs.Screen
-          name="explore"
-          options={{ href: null }}
-        />
-      )}
+      <Tabs.Screen
+        name="explore"
+        options={
+          isClient
+            ? {
+                title: t("explore"),
+                tabBarIcon: ({ color }) =>
+                  isIOS ? (
+                    <SymbolView name="safari" tintColor={color} size={22} />
+                  ) : (
+                    <Feather name="search" size={21} color={color} />
+                  ),
+              }
+            : { href: null }
+        }
+      />
       <Tabs.Screen
         name="feed"
         options={{
-          title: "Feed",
+          title: t("feed"),
           tabBarIcon: ({ color }) =>
             isIOS ? (
               <SymbolView name="rectangle.stack" tintColor={color} size={22} />
             ) : (
-              <Feather name="rss" size={21} color={color} />
+              <Feather name="align-left" size={21} color={color} />
+            ),
+        }}
+      />
+      <Tabs.Screen
+        name="shorts"
+        options={{
+          title: t("shorts"),
+          tabBarIcon: ({ color }) =>
+            isIOS ? (
+              <SymbolView name="play.rectangle" tintColor={color} size={22} />
+            ) : (
+              <Feather name="play-circle" size={21} color={color} />
             ),
         }}
       />
       <Tabs.Screen
         name="bookings"
         options={{
-          title: isPro ? "Sessions" : isAdmin ? "Bookings" : "Bookings",
+          title: bookingsLabel,
           tabBarIcon: ({ color }) =>
             isIOS ? (
               <SymbolView name="calendar" tintColor={color} size={22} />
@@ -146,20 +123,12 @@ function ClassicTabLayout({ role }: { role: string }) {
       />
       <Tabs.Screen
         name="calendar"
-        options={{
-          title: "Calendar",
-          tabBarIcon: ({ color }) =>
-            isIOS ? (
-              <SymbolView name="calendar.day.timeline.left" tintColor={color} size={22} />
-            ) : (
-              <Feather name="grid" size={21} color={color} />
-            ),
-        }}
+        options={{ href: null }}
       />
       <Tabs.Screen
         name="profile"
         options={{
-          title: "Profile",
+          title: t("profile"),
           tabBarIcon: ({ color }) =>
             isIOS ? (
               <SymbolView name="person" tintColor={color} size={22} />
@@ -170,14 +139,4 @@ function ClassicTabLayout({ role }: { role: string }) {
       />
     </Tabs>
   );
-}
-
-export default function TabLayout() {
-  const { user } = useAuth();
-  const role = user?.role ?? "client";
-
-  if (isLiquidGlassAvailable()) {
-    return <NativeTabLayout role={role} />;
-  }
-  return <ClassicTabLayout role={role} />;
 }

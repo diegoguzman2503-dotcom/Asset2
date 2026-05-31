@@ -16,6 +16,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AppProvider } from "@/context/AppContext";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
+import { LanguageProvider } from "@/context/LanguageContext";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -45,14 +46,8 @@ function AuthGate() {
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="space/[id]" options={{ presentation: "card" }} />
       <Stack.Screen name="talent/[id]" options={{ presentation: "card" }} />
-      <Stack.Screen
-        name="new-booking"
-        options={{ presentation: "modal", gestureEnabled: true }}
-      />
-      <Stack.Screen
-        name="new-post"
-        options={{ presentation: "modal", gestureEnabled: true }}
-      />
+      <Stack.Screen name="new-booking" options={{ presentation: "modal", gestureEnabled: true }} />
+      <Stack.Screen name="new-post" options={{ presentation: "modal", gestureEnabled: true }} />
     </Stack>
   );
 }
@@ -79,11 +74,13 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
             <AppProvider>
-              <GestureHandlerRootView style={{ flex: 1 }}>
-                <KeyboardProvider>
-                  <AuthGate />
-                </KeyboardProvider>
-              </GestureHandlerRootView>
+              <LanguageProvider>
+                <GestureHandlerRootView style={{ flex: 1 }}>
+                  <KeyboardProvider>
+                    <AuthGate />
+                  </KeyboardProvider>
+                </GestureHandlerRootView>
+              </LanguageProvider>
             </AppProvider>
           </AuthProvider>
         </QueryClientProvider>
